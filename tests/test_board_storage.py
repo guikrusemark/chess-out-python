@@ -72,3 +72,13 @@ def test_invalid_positions_are_rejected(position: Position) -> None:
         board.piece_at(position)
     with pytest.raises(ValueError, match="outside"):
         board.place(position, None)
+
+
+@pytest.mark.parametrize("position", [Position(0.5, 0), Position(0, "1")])
+def test_non_integer_positions_are_rejected(position: Position) -> None:
+    board = Board()
+
+    assert not position.is_valid
+    assert not board.can_move(position, Position.parse("a1"))
+    with pytest.raises(ValueError, match="outside"):
+        board.piece_at(position)

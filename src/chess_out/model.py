@@ -50,7 +50,12 @@ class Position:
 
     @property
     def is_valid(self) -> bool:
-        return 0 <= self.row < 8 and 0 <= self.column < 8
+        return (
+            type(self.row) is int
+            and type(self.column) is int
+            and 0 <= self.row < 8
+            and 0 <= self.column < 8
+        )
 
     @classmethod
     def parse(cls, notation: str) -> Position:
@@ -74,7 +79,6 @@ class MoveResult(Enum):
 
     SUCCESS = auto()
     GAME_OVER = auto()
-    INVALID_POSITION = auto()
     NO_PIECE = auto()
     WRONG_SIDE = auto()
     FRIENDLY_DESTINATION = auto()

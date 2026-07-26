@@ -57,3 +57,13 @@ def test_destinations_reject_friendly_pieces_and_kings() -> None:
     assert not board.can_move(square("a1"), square("a4"))
     assert not board.can_move(square("a1"), square("h1"))
     assert board.attacks(square("a1"), square("a4"))
+
+
+def test_board_move_validates_before_mutating() -> None:
+    board = Board()
+
+    with pytest.raises(ValueError, match="illegal"):
+        board.move(square("e2"), square("e5"))
+
+    assert board.piece_at(square("e2")) == Piece(PieceKind.PAWN, Color.WHITE)
+    assert board.piece_at(square("e5")) is None

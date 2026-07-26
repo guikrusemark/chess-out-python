@@ -28,8 +28,8 @@ def test_successful_moves_alternate_turns() -> None:
 @pytest.mark.parametrize(
     ("source", "destination", "expected"),
     [
-        (Position(), square("a1"), MoveResult.INVALID_POSITION),
-        (square("a1"), square("a1"), MoveResult.INVALID_POSITION),
+        (Position(), square("a1"), MoveResult.ILLEGAL_MOVE),
+        (square("a1"), square("a1"), MoveResult.ILLEGAL_MOVE),
         (square("b2"), square("b3"), MoveResult.NO_PIECE),
         (square("a8"), square("a7"), MoveResult.WRONG_SIDE),
         (square("a1"), square("e1"), MoveResult.FRIENDLY_DESTINATION),
@@ -87,3 +87,13 @@ def test_pawns_promote_to_queens(color: Color, source: str, destination: str) ->
 
     assert match.move(square(source), square(destination)) is MoveResult.SUCCESS
     assert match.board.piece_at(square(destination)) == Piece(PieceKind.QUEEN, color)
+
+
+def test_match_board_is_a_defensive_copy() -> None:
+    match = Match()
+    external_board = match.board
+
+    external_board.place(square("e1"), None)
+
+    assert match.move(square("e2"), square("e4")) is MoveResult.SUCCESS
+    assert match.board.find_king(Color.WHITE) == square("e1")

@@ -92,8 +92,12 @@ class Board:
             )
         return self._matches_geometry(piece, source, destination, is_capture=True)
 
-    def move_unchecked(self, source: Position, destination: Position) -> None:
+    def move(self, source: Position, destination: Position) -> None:
+        if not self.can_move(source, destination):
+            raise ValueError("illegal board move")
         piece = self.piece_at(source)
+        if piece is None:
+            raise ValueError("source square is empty")
         self.place(destination, piece)
         self.place(source, None)
 
