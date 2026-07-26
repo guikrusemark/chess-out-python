@@ -23,7 +23,7 @@ build-backend = "hatchling.build"
 packages = ["src/chess_out"]
 
 [tool.pytest.ini_options]
-addopts = "-q"
+addopts = "-q --capture=sys"
 pythonpath = ["src"]
 testpaths = ["tests"]
 
