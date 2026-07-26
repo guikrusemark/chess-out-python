@@ -97,6 +97,15 @@ class Board:
         self.place(destination, piece)
         self.place(source, None)
 
+    def is_in_check(self, color: Color) -> bool:
+        king = self.find_king(color)
+        if king is None:
+            raise ValueError(f"{color.value} must have exactly one king")
+        return any(
+            piece.color is color.opponent and self.attacks(position, king)
+            for position, piece in self.positions()
+        )
+
     def _matches_geometry(
         self,
         piece: Piece,
