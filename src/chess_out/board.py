@@ -65,6 +65,94 @@ class Board:
         clone._squares = [row.copy() for row in self._squares]
         return clone
 
+    def can_move(self, source: Position, destination: Position) -> bool:
+        if not source.is_valid or not destination.is_valid or source == destination:
+            return False
+        piece = self.piece_at(source)
+        target = self.piece_at(destination)
+        if piece is None or (target is not None and target.color is piece.color):
+            return False
+        if target is not None and target.kind is PieceKind.KING:
+            return False
+        return self._matches_geometry(
+            piece, source, destination, is_capture=target is not None
+        )
+
+    def attacks(self, source: Position, destination: Position) -> bool:
+        if not source.is_valid or not destination.is_valid or source == destination:
+            return False
+        piece = self.piece_at(source)
+        if piece is None:
+            return False
+        if piece.kind is PieceKind.PAWN:
+            direction = -1 if piece.color is Color.WHITE else 1
+            return (
+                destination.row - source.row == direction
+                and abs(destination.column - source.column) == 1
+            )
+        return self._matches_geometry(piece, source, destination, is_capture=True)
+
+    def move_unchecked(self, source: Position, destination: Position) -> None:
+        piece = self.piece_at(source)
+        self.place(destination, piece)
+        self.place(source, None)
+
+    def _matches_geometry(
+        self,
+        piece: Piece,
+        source: Position,
+        destination: Position,
+        *,
+        is_capture: bool,
+    ) -> bool:
+        row_delta = destination.row - source.row
+        column_delta = destination.column - source.column
+        absolute_row = abs(row_delta)
+        absolute_column = abs(column_delta)
+
+        if piece.kind is PieceKind.PAWN:
+            direction = -1 if piece.color is Color.WHITE else 1
+            start_row = 6 if piece.color is Color.WHITE else 1
+            if is_capture:
+                return row_delta == direction and absolute_column == 1
+            if column_delta != 0:
+                return False
+            if row_delta == direction:
+                return True
+            return (
+                row_delta == 2 * direction
+                and source.row == start_row
+                and self._path_clear(source, destination)
+            )
+        if piece.kind is PieceKind.KNIGHT:
+            return (absolute_row, absolute_column) in {(1, 2), (2, 1)}
+        if piece.kind is PieceKind.KING:
+            return max(absolute_row, absolute_column) == 1
+
+        diagonal = absolute_row == absolute_column
+        straight = row_delta == 0 or column_delta == 0
+        if piece.kind is PieceKind.BISHOP:
+            matches = diagonal
+        elif piece.kind is PieceKind.ROOK:
+            matches = straight
+        else:
+            matches = diagonal or straight
+        return matches and self._path_clear(source, destination)
+
+    def _path_clear(self, source: Position, destination: Position) -> bool:
+        row_step = (destination.row > source.row) - (destination.row < source.row)
+        column_step = (destination.column > source.column) - (
+            destination.column < source.column
+        )
+        row = source.row + row_step
+        column = source.column + column_step
+        while (row, column) != (destination.row, destination.column):
+            if self._squares[row][column] is not None:
+                return False
+            row += row_step
+            column += column_step
+        return True
+
     @staticmethod
     def _require_valid(position: Position) -> None:
         if not position.is_valid:
