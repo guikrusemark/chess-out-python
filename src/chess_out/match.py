@@ -3,7 +3,14 @@
 from __future__ import annotations
 
 from chess_out.board import Board
-from chess_out.model import Color, MatchStatus, PieceKind, Position
+from chess_out.model import (
+    Color,
+    MatchStatus,
+    MoveResult,
+    Piece,
+    PieceKind,
+    Position,
+)
 
 
 class Match:
@@ -24,6 +31,41 @@ class Match:
     @property
     def is_over(self) -> bool:
         return self.status in {MatchStatus.CHECKMATE, MatchStatus.STALEMATE}
+
+    def move(self, source: Position, destination: Position) -> MoveResult:
+        if self.is_over:
+            return MoveResult.GAME_OVER
+        if not source.is_valid or not destination.is_valid or source == destination:
+            return MoveResult.INVALID_POSITION
+
+        piece = self.board.piece_at(source)
+        target = self.board.piece_at(destination)
+        if piece is None:
+            return MoveResult.NO_PIECE
+        if piece.color is not self.turn:
+            return MoveResult.WRONG_SIDE
+        if target is not None and target.color is self.turn:
+            return MoveResult.FRIENDLY_DESTINATION
+        if not self.board.can_move(source, destination):
+            return MoveResult.ILLEGAL_MOVE
+
+        candidate = self.board.copy()
+        candidate.move_unchecked(source, destination)
+        if candidate.is_in_check(self.turn):
+            return MoveResult.SELF_CHECK
+
+        moved_piece = candidate.piece_at(destination)
+        if (
+            moved_piece is not None
+            and moved_piece.kind is PieceKind.PAWN
+            and destination.row in {0, 7}
+        ):
+            candidate.place(destination, Piece(PieceKind.QUEEN, self.turn))
+
+        self.board = candidate
+        self.turn = self.turn.opponent
+        self.status = self._calculate_status()
+        return MoveResult.SUCCESS
 
     def _validate_kings(self) -> None:
         for color in Color:
