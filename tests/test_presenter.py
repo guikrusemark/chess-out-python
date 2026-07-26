@@ -1,6 +1,20 @@
 from chess_out.board import Board
+from chess_out.match import Match
 from chess_out.model import Color, MoveResult, Piece, PieceKind, Position
-from chess_out.presenter import HELP, INVALID_INPUT, move_error, render_board
+from chess_out.presenter import (
+    HELP,
+    INVALID_INPUT,
+    move_error,
+    render_board,
+    render_match,
+)
+
+
+def custom_match(pieces: dict[str, Piece], turn: Color) -> Match:
+    board = Board.empty()
+    for notation, piece in pieces.items():
+        board.place(Position.parse(notation), piece)
+    return Match(board, turn)
 
 
 def test_render_initial_board_from_white_perspective() -> None:
@@ -53,3 +67,34 @@ def test_render_board_uses_piece_colors() -> None:
 
     assert "8 | . . . . . . . q |" in rendered
     assert "1 | Q . . . . . . . |" in rendered
+
+
+def test_render_checkmate_names_the_winner() -> None:
+    match = custom_match(
+        {
+            "c6": Piece(PieceKind.KING, Color.WHITE),
+            "b7": Piece(PieceKind.QUEEN, Color.WHITE),
+            "a8": Piece(PieceKind.KING, Color.BLACK),
+        },
+        Color.BLACK,
+    )
+
+    rendered = render_match(match, "Alice", "Bob")
+
+    assert rendered.startswith("\nAlice (White) vs Bob (Black)\n\n")
+    assert rendered.endswith("Checkmate! Alice (White) wins.\n")
+
+
+def test_render_stalemate_as_a_draw() -> None:
+    match = custom_match(
+        {
+            "c6": Piece(PieceKind.KING, Color.WHITE),
+            "b6": Piece(PieceKind.QUEEN, Color.WHITE),
+            "a8": Piece(PieceKind.KING, Color.BLACK),
+        },
+        Color.BLACK,
+    )
+
+    assert render_match(match, "Alice", "Bob").endswith(
+        "Stalemate. The game is a draw.\n"
+    )
