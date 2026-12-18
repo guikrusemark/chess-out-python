@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Sequence
+from importlib.metadata import version
 from typing import TextIO
 
 from chess_out.commands import CommandType, parse_command
@@ -83,7 +84,11 @@ def _prompt(output_stream: TextIO, text: str) -> None:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    del argv
+    arguments = sys.argv[1:] if argv is None else list(argv)
+    if arguments == ["--version"]:
+        print(f"chess-out {version('chess-out-python')}")
+        return 0
+
     try:
         return run_game(sys.stdin, sys.stdout)
     except Exception as error:

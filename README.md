@@ -1,5 +1,7 @@
 # Chess.out Python
 
+[Repository](https://github.com/guikrusemark/chess-out-python)  [v0.1.1](https://github.com/guikrusemark/chess-out-python/tree/v0.1.1) — Version lookup before starting a game
+
 A small two-player chess game for the terminal, rewritten in Python.
 
 ## Requirements
@@ -19,6 +21,20 @@ uv run ruff check .
 
 The same commands work in Windows PowerShell and Linux shells after uv is
 installed.
+
+## Versioning
+
+Run `uv run chess-out --version` to print the installed version and exit
+before either player is prompted. The command reads the metadata of the
+`chess-out-python` distribution.
+
+For a release, change `project.version` in `pyproject.toml`, run `uv lock`,
+then run `uv run pytest tests/test_version.py` to check the installation.
+
+- `X.0.0` marks a major release, such as the first stable game.
+- `x.Y.0` adds a feature, such as castling.
+- `x.y.Z` covers fixes, polish and compatible additions, such as clearer
+  move errors or the new `--version` option in 0.1.1.
 
 ## Playing
 
